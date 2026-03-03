@@ -4,6 +4,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+
 /*
 этот класс содержит в себе всю рутину по работе с файлами словарей и с кодировками
     ему нужны методы по загрузке списка слов из файла по имени файла
@@ -19,8 +20,8 @@ public class WordleDictionaryLoader {
     public WordleDictionary loadFromFile(String filename) throws DictionaryLoadException {
         logger.println("Начато чтение файла для загрузки словаря: " + filename);
 
-        try (BufferedReader reader = new BufferedReader
-                (new InputStreamReader(new FileInputStream(filename), StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(filename), StandardCharsets.UTF_8))) {
             List<String> loadedWords = new ArrayList<>();
             String line;
             int lineCount = 0;
