@@ -10,14 +10,6 @@ public class WordleGameStarter {
         this.logger = logger;
     }
 
-    public static String normalizeInput(String input) {
-        if (input == null || input.isEmpty()) {
-            return "";
-        }
-        return input.trim().toLowerCase().replace("ё", "е");
-    }
-
-
     public void start(WordleGame game) {
         try (Scanner scanner = new Scanner(System.in)) {
             System.out.println("Добро пожаловать в Wordle!");
@@ -30,7 +22,7 @@ public class WordleGameStarter {
 
             while (!game.isGameOver()) {
                 System.out.print("\nВведите слово (" + game.getRemainingAttempts() + " попыток осталось): ");
-                String input = normalizeInput(scanner.nextLine());
+                String input = WordleDictionaryLoader.normalizeWord(scanner.nextLine());
 
                 if (input.isEmpty()) {
                     String hint = game.getHint();

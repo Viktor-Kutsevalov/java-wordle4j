@@ -29,7 +29,7 @@ public class WordleDictionaryLoader {
 
             while ((line = reader.readLine()) != null) {
                 lineCount++;
-                String normalizedWord = WordleGameStarter.normalizeInput(line);
+                String normalizedWord = normalizeWord(line);
 
                 if (isValidWord(normalizedWord)) {
                     loadedWords.add(normalizedWord);
@@ -60,6 +60,13 @@ public class WordleDictionaryLoader {
             logger.println(errorMsg + ". Причина: " + e.getMessage());
             throw new DictionaryLoadException(errorMsg, e);
         }
+    }
+
+    public static String normalizeWord(String word) {
+        if (word == null || word.isEmpty()) {
+            return "";
+        }
+        return word.toLowerCase().replace('ё', 'е');
     }
 
     public boolean isValidWord(String word) {
