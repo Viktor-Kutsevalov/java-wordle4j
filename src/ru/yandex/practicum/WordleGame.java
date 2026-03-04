@@ -15,7 +15,14 @@ import java.util.*;
 не забудьте про специальные типы исключений для игровых и неигровых ошибок
  */
 public class WordleGame {
+    //Добавляю константы
     public static final int MAX_ATTEMPTS = 6;
+    public static final int WORD_LENGTH = 5;
+    public static final String WIN_FEEDBACK = "+++++";
+    public static final String LETTER_NOT_FOUND = "-";
+    public static final String RIGHT_POSITION = "+";
+    public static final String WRONG_POSITION = "^";
+
     private String answer;
     private int steps = 0;
     private final WordleDictionary dictionary;
@@ -42,7 +49,7 @@ public class WordleGame {
         if (guesses.contains(guess)) {
             throw new InvalidWordException("Это слово уже было введено ранее");
         }
-        if (guess.length() != 5) {
+        if (guess.length() != WORD_LENGTH) {
             throw new InvalidWordException("Слово должно быть длиной ровно 5 букв");
         }
         if (!guess.matches("[а-я]+")) {
@@ -58,7 +65,7 @@ public class WordleGame {
         String feedback = generateFeedback(guess);
         feedbacks.add(feedback);
 
-        if (feedback.equals("+++++")) {
+        if (feedback.equals(WIN_FEEDBACK)) {
             won = true;
         }
 
@@ -67,25 +74,25 @@ public class WordleGame {
     }
 
     private String generateFeedback(String guess) {
-        char[] feedback = new char[5];
-        Arrays.fill(feedback, '-');
-        boolean[] answerUsed = new boolean[5];
+        char[] feedback = new char[WORD_LENGTH];
+        Arrays.fill(feedback, LETTER_NOT_FOUND.charAt(0));
+        boolean[] answerUsed = new boolean[WORD_LENGTH];
 
-
-        for (int i = 0; i < 5; i++) {
+        //точное свопадение
+        for (int i = 0; i < WORD_LENGTH; i++) {
             if (guess.charAt(i) == answer.charAt(i)) {
-                feedback[i] = '+';
+                feedback[i] = RIGHT_POSITION.charAt(0);
                 answerUsed[i] = true;
             }
         }
 
-
-        for (int i = 0; i < 5; i++) {
-            if (feedback[i] != '+') {
+        //частичное совпадение
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (feedback[i] != RIGHT_POSITION.charAt(0)) {
                 char currentChar = guess.charAt(i);
-                for (int j = 0; j < 5; j++) {
+                for (int j = 0; j < WORD_LENGTH; j++) {
                     if (!answerUsed[j] && answer.charAt(j) == currentChar) {
-                        feedback[i] = '^';
+                        feedback[i] = WRONG_POSITION.charAt(0);
                         answerUsed[j] = true;
                         break;
                     }
@@ -132,22 +139,23 @@ public class WordleGame {
     }
 
     private boolean isWordPossible(String word, String guess, String feedback) {
-        for (int i = 0; i < 5; i++) {
-            if (feedback.charAt(i) == '+' && word.charAt(i) != guess.charAt(i)) {
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (feedback.charAt(i) == RIGHT_POSITION.charAt(0) && word.charAt(i) != guess.charAt(i)) {
                 return false;
             }
         }
 //подсчет необходимых букв
         Map<Character, Integer> needed = new HashMap<>();
-        for (int i = 0; i < 5; i++) {
-            if (feedback.charAt(i) == '+' || feedback.charAt(i) == '^') {
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            char fbChar = feedback.charAt(i);
+            if (fbChar == RIGHT_POSITION.charAt(0) || fbChar == WRONG_POSITION.charAt(0)) {
                 char c = guess.charAt(i);
                 needed.put(c, needed.getOrDefault(c, 0) + 1);
             }
         }
 
-        for (int i = 0; i < 5; i++) {
-            if (feedback.charAt(i) == '^') {
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (feedback.charAt(i) == WRONG_POSITION.charAt(0)) {
                 char c = guess.charAt(i);
                 if (word.charAt(i) == c) {
                     return false;
@@ -166,8 +174,8 @@ public class WordleGame {
             }
         }
 //проверка букв, которых нет в слове
-        for (int i = 0; i < 5; i++) {
-            if (feedback.charAt(i) == '-') {
+        for (int i = 0; i < WORD_LENGTH; i++) {
+            if (feedback.charAt(i) == LETTER_NOT_FOUND.charAt(0)) {
                 char c = guess.charAt(i);
                 if (!needed.containsKey(c) && word.indexOf(c) >= 0) {
                     return false;

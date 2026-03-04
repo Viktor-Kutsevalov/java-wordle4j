@@ -20,12 +20,9 @@ public class Wordle {
     private static final String LOG_FILE_NAME = "src/resources/log.txt";
 
     public static void main(String[] args) {
-        PrintWriter logger = null;
 
-        try {
-            FileOutputStream fos = new FileOutputStream(LOG_FILE_NAME);
-            OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
-            logger = new PrintWriter(writer, true);
+        try (PrintWriter logger = new PrintWriter(new OutputStreamWriter(new FileOutputStream(LOG_FILE_NAME),
+                StandardCharsets.UTF_8), true)) {
 
             logger.println("Запуск игры Wordle...");
 
@@ -43,17 +40,8 @@ public class Wordle {
             } else {
                 logger.println("Поражение. Загаданное слово: " + game.getAnswer());
             }
-
         } catch (Exception e) {
             System.err.println("Произошла ошибка при запуске игры: " + e.getMessage());
-            if (logger != null) {
-                logger.println("КРИТИЧЕСКАЯ ОШИБКА: " + e.getMessage());
-                logger.close();
-            }
-        } finally {
-            if (logger != null && !logger.checkError()) {
-                logger.close();
-            }
         }
     }
 }
